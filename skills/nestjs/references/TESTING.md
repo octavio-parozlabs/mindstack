@@ -39,7 +39,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { AppModule } from '@/app.module';
 import { AppExceptionFilter } from '@/shared/exception-filter/app-exception.filter';
-import { ErrorResponseSchema } from '@acme/contracts';
+import { ProblemSchema } from '@acme/contracts';
 
 let app: INestApplication;
 
@@ -55,7 +55,7 @@ it('returns ORDER_NOT_FOUND for an unknown id', async () => {
   const res = await request(app.getHttpServer()).get('/orders/nope').set('Cookie', await sessionCookie());
 
   expect(res.status).toBe(404);
-  expect(ErrorResponseSchema.parse(res.body).code).toBe('ORDER_NOT_FOUND');
+  expect(ProblemSchema.parse(res.body).code).toBe('ORDER_NOT_FOUND');
 });
 ```
 

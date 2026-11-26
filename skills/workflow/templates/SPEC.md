@@ -147,13 +147,24 @@ flowchart LR
 
 Lo que tiene que ser cierto cuando está hecho. Una regla por línea, con id `CA-n`, verificable por un test con una entrada concreta, no por opinión. Entre paréntesis, los CB que cubre. `/mindstack:plan` copia cada `CA-n` a `CHECKLIST.md`, y el `verifier` no tacha ninguno sin código, test y evidencia: **lo que no está acá, nadie lo exige.**
 
+Cada `CA-n` lleva una palabra en mayúsculas con el sentido del RFC 2119 (aclarado por el RFC 8174: solo en mayúsculas tienen este sentido):
+
+| Palabra | Qué significa | Si no se cumple |
+|---|---|---|
+| **DEBE** / **NO DEBE** | obligatorio | no hay Done: se arregla o la tarea se bloquea |
+| **DEBERÍA** / **NO DEBERÍA** | lo esperado, salvo un motivo | el `approver` PUEDE mandarlo a `TECHNICAL_DEBT.md` con motivo y vencimiento en vez de arreglarlo |
+| **PUEDE** | opcional | no lleva `CA-n`: va en "Qué se hace" |
+
+Si dudás entre DEBE y DEBERÍA, es DEBE.
+
 Por cada endpoint (o comando, o evento) que se toca, una línea por regla: cada campo (tipo, rango, obligatorio, existe), quién puede llamarlo, y qué responde cuando falla.
 
-- CA-1 `POST /orders` con `quantity` ≤ 0 o no entero → 400 `VALIDATION_ERROR`, campo `quantity`
-- CA-2 `POST /orders` con `productId` que no existe → 400 `VALIDATION_ERROR`, campo `productId`
-- CA-3 `POST /orders` sin `address` → 400 `VALIDATION_ERROR`, campo `address`
-- CA-4 `POST /orders` sin sesión → 401
-- CA-5 stock insuficiente → 409 `OUT_OF_STOCK` y no se crea nada (CB-1)
+- CA-1 `POST /orders` con `quantity` ≤ 0 o no entero DEBE responder 422 `VALIDATION_ERROR` con `errors[].pointer` `#/quantity`
+- CA-2 `POST /orders` con `productId` que no existe DEBE responder 422 `VALIDATION_ERROR` con `errors[].pointer` `#/productId`
+- CA-3 `POST /orders` sin `address` DEBE responder 422 `VALIDATION_ERROR` con `errors[].pointer` `#/address`
+- CA-4 `POST /orders` sin sesión DEBE responder 401
+- CA-5 con stock insuficiente DEBE responder 409 `OUT_OF_STOCK` y NO DEBE crear nada (CB-1)
+- CA-6 el Dialog "Nuevo pedido" DEBERÍA entrar sin scroll en 375×667
 
 ## Dudas
 

@@ -120,7 +120,7 @@ Para cualquier feature que llame a un modelo (chat, resúmenes, agentes, RAG):
 
 ```text
 // Producción: genérico hacia afuera, detalle al log con id de correlación
-responder 500 { code: INTERNAL_ERROR, message: "Algo falló", requestId }
+responder 500 { code: INTERNAL, title: "Internal Server Error", detail: "Algo falló", instance: requestId }   // Problem Details: architecture §5
 
 // NUNCA en producción:
 responder 500 { error: err.message, stack: err.stack, query: err.sql }

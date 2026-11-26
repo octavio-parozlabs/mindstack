@@ -200,7 +200,7 @@ usuarioPublico(u) = { id: u.id, nombre: u.nombre, email: u.email }
 // nunca: passwordHash, resetToken, mfaSecret, ids internos de pago
 
 // Error hacia afuera: genérico. Detalle: al log del servidor con el id de correlación
-responder 500 { code: INTERNAL_ERROR, message: "Algo falló", requestId }
+responder 500 { code: INTERNAL, title: "Internal Server Error", detail: "Algo falló", instance: requestId }   // Problem Details: architecture §5
 log.error({ requestId, err, stack, query })     // nunca en la respuesta
 ```
 

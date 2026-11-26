@@ -39,7 +39,7 @@ flowchart TD
 | `ci` | `mindstack:ci-cd` (+ `mindstack:docker-ci` si aplica) | el Done corre en CI, no solo local |
 | `docs` | `mindstack:documentation` | sin código; `qa` verifica que los ejemplos corran |
 
-Si el SPEC tiene la sección UX/UI, `mindstack:design` va en `skills:` sea cual sea el `tipo`.
+Si el SPEC tiene la sección UX/UI o alguna tarea toca un archivo de interfaz (componente, página, estilos), `mindstack:design` va en `skills:` sea cual sea el `tipo` y el `camino`: un ajuste chico a un modal también tiene que entrar sin scroll y no mover sus botones.
 
 Si una tarea mezcla dos tipos (feature con migración), elegí el más riesgoso como `tipo` y poné las dos skills.
 

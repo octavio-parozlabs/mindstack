@@ -125,7 +125,7 @@ Plantilla: `../templates/SPEC.md`. Lo que no se negocia:
 | Supuestos | los que quedaron arriba de 80% sin confirmar |
 | Diagnóstico | solo en un fix: síntoma, reproducción (de `qa`, con nivel), causa probable con confianza, descartado |
 | Casos borde | **uno por sección, `CB-n`, cada uno con diagrama.** Es la red para QA: el tester no habló con la persona y tiene que reproducir el caso solo con esto |
-| Criterios de aceptación | **uno por regla, `CA-n`**, verificable por un test con entrada concreta, citando los CB que cubre. Por cada endpoint que se toca: cada campo, quién puede llamarlo, qué responde al fallar. Es lo que el `verifier` exige antes del PR |
+| Criterios de aceptación | **uno por regla, `CA-n`, con DEBE o DEBERÍA** (`templates/SPEC.md`), verificable por un test con entrada concreta, citando los CB que cubre. Por cada endpoint que se toca: cada campo, quién puede llamarlo, qué responde al fallar. Es lo que el `verifier` exige antes del PR |
 | Dudas | **toda decisión que falta, `D-n`**: estado, pregunta, opciones con ⭐. Las cerradas quedan tachadas con su destino. Si al pedir el plan queda alguna abierta, es riesgo del plan |
 
 Diagramas: si dudás entre texto y diagrama, diagrama. Si el diagrama no se entiende sin el texto, rehacelo.

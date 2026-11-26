@@ -80,7 +80,8 @@ describe('OrderForm', () => {
   it('shows the coupon error returned by the API', async () => {
     server.use(
       http.post('*/orders', () =>
-        HttpResponse.json({ code: 'VALIDATION_ERROR', message: 'Coupon expired', details: { field: 'couponCode' } }, { status: 400 }),
+        HttpResponse.json({ type: 'about:blank', title: 'Unprocessable Content', status: 422, code: 'VALIDATION_ERROR',
+          errors: [{ pointer: '#/couponCode', code: 'COUPON_EXPIRED', detail: 'Coupon expired' }] }, { status: 422 }),
       ),
     );
     renderWithProviders(<OrderForm />);

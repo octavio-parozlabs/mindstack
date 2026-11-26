@@ -16,5 +16,6 @@ check "tope de hallazgos como número" '[Mm]áximo 15|máx\. ?3 ' config/default
 check "escala de severidad" 'explotable por un usuario autenticado|bug en el camino principal' skills/workflow/templates/REVIEW.md
 check "tabla de roles" '^\| (Rol|Agente) \| .*Escribe' skills/workflow/references/roles-and-artifacts.md
 check "motivos de bloqueo" '^\| Desde \| Motivo \|' skills/workflow/references/orchestrate.md
+check "forma vieja del error (hoy Problem Details)" '\{ ?"?code"?: ?[^}]*"?message"?: ?|\{ ?code, ?message' skills/architecture/SKILL.md
 [ "$mal" -eq 0 ] && echo "single-source: ok"
 exit "$mal"

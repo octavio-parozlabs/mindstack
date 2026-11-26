@@ -77,7 +77,7 @@ El entry (`src/styles.css`) se importa una vez en `main.tsx` con `// eslint-disa
 ```ts
 // apps/web/src/api/http.ts
 import axios from 'axios';
-import { ErrorResponseSchema } from '@acme/contracts';
+import { ProblemSchema } from '@acme/contracts';
 import { config } from '@/config';          // el único que lee import.meta.env (../../typescript/references/config.md)
 import { ApiError } from './api-error';
 
@@ -95,10 +95,11 @@ http.interceptors.request.use((req) => {
 http.interceptors.response.use(
   (res) => res,
   (error) => {
-    const parsed = ErrorResponseSchema.safeParse(error.response?.data);
+    const parsed = ProblemSchema.safeParse(error.response?.data);   // Problem Details: architecture §5
+    const status = error.response?.status ?? 0;
     throw parsed.success
-      ? new ApiError(parsed.data, error.response.status)
-      : new ApiError({ code: 'INTERNAL', message: error.message }, error.response?.status ?? 0);
+      ? new ApiError(parsed.data)
+      : new ApiError({ type: 'about:blank', title: 'Network Error', status, code: 'INTERNAL', detail: error.message });
   },
 );
 ```
@@ -106,7 +107,7 @@ http.interceptors.response.use(
 | Regla | Por qué |
 |---|---|
 | Un solo `axios.create` en `api/http.ts`. Ningún componente ni hook importa `axios` directo | base URL, timeout, credenciales, headers y manejo de errores en un lugar. Cambiar la auth es tocar un archivo |
-| Los interceptors traducen el error HTTP al `ErrorResponse` del contrato y lo lanzan como `ApiError` tipado | el que llama hace `catch (e) { if (e instanceof ApiError && e.code === 'NOT_FOUND') }`, nunca mira `e.response.data` |
+| Los interceptors traducen el error HTTP al `Problem` del contrato y lo lanzan como `ApiError` tipado (`code`, `status`, `errors`) | el que llama hace `catch (e) { if (e instanceof ApiError && e.code === 'NOT_FOUND') }`, nunca mira `e.response.data` |
 | Un módulo por recurso en `api/`: `orders.ts` exporta `createOrder(input): Promise<Order>`, usa `http` y parsea la respuesta con el schema | los componentes llaman funciones con tipos, no URLs |
 | `AbortSignal` de TanStack Query se pasa al request: `http.get(url, { signal })` | al desmontar o cambiar de página, el request se cancela |
 
@@ -279,7 +280,9 @@ Reglas:
 |---|---|
 | `react-hook-form` + `zodResolver(CreateOrderRequest)`. El schema viene de `contracts`, no se escribe otro | el front valida lo mismo que el back, campo por campo, antes de mandar |
 | El submit llama a la función de `api/`, dentro de un `useMutation` | loading, error y refetch resueltos; el componente solo muestra |
-| Errores de la API se leen por `code` del `ApiError`, nunca por `message` | `message` cambia; `code` es contrato |
+| Errores de la API se leen por `code` del `ApiError`, nunca por `title` ni `detail` | `detail` cambia; `code` es contrato |
+| Cada ítem de `errors[]` va a su campo: `pointer` `#/address/zip` → `setError('address.zip', …)`, con foco en el primero. Los que no tienen campo en pantalla van a un Alert arriba del form | la persona ve el error donde tiene que corregirlo (`design/references/states.md`) |
+| El texto que se muestra sale de un mapa `code → mensaje` del front, en el idioma de la persona; `detail` solo si el `code` no está en el mapa | el front controla el tono y el idioma; un `code` nuevo del back no deja un hueco, cae en `detail` |
 
 ## Seguridad en el front
 

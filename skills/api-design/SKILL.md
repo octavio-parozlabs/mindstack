@@ -66,7 +66,7 @@ Cada operación dice qué recibe, qué devuelve y cómo falla. Si no podés escr
 
 ### 2. Errores con una sola semántica
 
-Elegí una estrategia de error y usala en todos lados. Un cuerpo de error con `code` estable (legible por máquina), `message` para humanos y `details` opcional; el status HTTP sale del `code` en un solo lugar.
+Elegí una estrategia de error y usala en todos lados. En HTTP es Problem Details (RFC 9457) con `code` estable y `errors[]` por campo: campos y reglas en `../architecture/SKILL.md` §5. El status HTTP sale del `code` en un solo lugar.
 
 | Status | Significa |
 |---|---|
@@ -242,7 +242,7 @@ GET    /api/tasks/:id/comments → sub-recurso
 Después de diseñar o cambiar una interfaz:
 
 - [ ] Cada operación tiene input y output tipados, escritos antes de implementar.
-- [ ] Los errores siguen un único formato con `code` estable.
+- [ ] Los errores siguen un único formato, Problem Details (`architecture` §5), con `code` estable.
 - [ ] La validación está solo en las fronteras.
 - [ ] Toda lista pagina.
 - [ ] Los campos nuevos son aditivos y opcionales; cada cambio está clasificado como compatible o incompatible.

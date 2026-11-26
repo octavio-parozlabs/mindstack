@@ -209,7 +209,7 @@ export async function rotate(presented: string, now = new Date()) {
 let refreshing: Promise<void> | null = null;
 
 http.interceptors.response.use(undefined, async (error) => {
-  const code = ErrorResponseSchema.safeParse(error.response?.data).data?.code;
+  const code = ProblemSchema.safeParse(error.response?.data).data?.code;
   const original = error.config as RetriableConfig; // AxiosRequestConfig + _retried: flag propio, axios no lo tipa
   if (code === 'TOKEN_EXPIRED' && !original._retried) {
     original._retried = true;

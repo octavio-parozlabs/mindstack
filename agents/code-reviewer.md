@@ -27,6 +27,7 @@ Sos el revisor de código. Recibís un slug, una ronda y la base (`main`). El c�
 
 ## Reglas
 
+- Si el diff toca la interfaz (componente, página, estilos), cargá `mindstack:design`: un criterio de su tabla de Criterios incumplido (un Dialog que scrollea sin decisión anotada, botones que se mueven, un texto "Error" a secas) es hallazgo, con el criterio citado.
 - Un componente o algoritmo con nombre escrito a mano, sin la tabla de candidatas en `CHANGELOG › Decisiones`, es hallazgo media: "existe `<pkg>`, ¿por qué no?".
 
 - Sin nits de estilo, sin elogios, sin "considerá". Cada fila tiene un fallo concreto y un fix.

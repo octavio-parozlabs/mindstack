@@ -51,7 +51,7 @@ Qué va en `contracts`:
 - Schemas de request y response de cada endpoint.
 - Entidades que cruzan el borde (`Order`, `User` como los ve el cliente, no como están en la DB).
 - Enums y constantes compartidas (`OrderStatus`, `MAX_ITEMS_PER_ORDER`).
-- La forma del error: `{ code, message, details? }`. Un solo formato para todos los endpoints.
+- El schema del error: Problem Details (§5). Un solo formato para todos los endpoints.
 
 Qué **no** va:
 
@@ -86,16 +86,41 @@ Después de la frontera, el código confía en los tipos. Nada de `if (!user.id)
 
 ## 5. Errores que cruzan el borde
 
-Un solo formato, definido en `contracts`, con un `code` estable que el front puede switchear:
+Un solo formato para todos los endpoints: **Problem Details, RFC 9457** (reemplaza al RFC 7807). El schema vive en `contracts` ([contracts.md](../typescript/references/contracts.md)). Las palabras en mayúsculas tienen el sentido del RFC 2119: DEBE es obligatorio, DEBERÍA es lo esperado salvo un motivo anotado, PUEDE es opcional.
 
 ```json
-{ "code": "ORDER_NOT_FOUND", "message": "Order 123 not found", "details": { "orderId": "123" } }
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/problem+json
+
+{
+  "type": "about:blank",
+  "title": "Unprocessable Content",
+  "status": 422,
+  "detail": "Hay 2 campos con errores.",
+  "instance": "/orders/req/7f3c",
+  "code": "VALIDATION_ERROR",
+  "errors": [
+    { "pointer": "#/quantity", "code": "TOO_SMALL", "detail": "Tiene que ser mayor que 0." },
+    { "pointer": "#/address", "code": "REQUIRED", "detail": "Falta la dirección." }
+  ]
+}
 ```
 
-- `code` es parte del contrato: se agrega, no se renombra.
-- `message` es para humanos y puede cambiar.
+| Campo | Qué es | Regla |
+|---|---|---|
+| `type` | URI que identifica el tipo de problema | DEBE ser estable. `about:blank` alcanza cuando el status HTTP ya lo dice todo; un tipo propio DEBERÍA apuntar a una página que lo explica |
+| `title` | resumen corto del tipo | DEBE ser el mismo en cada ocurrencia del mismo `type` |
+| `status` | el status HTTP | DEBE coincidir con el de la respuesta |
+| `detail` | qué pasó en esta ocurrencia, para que el cliente lo corrija | NO DEBE llevar stack, SQL, rutas ni nombres internos: eso va al log |
+| `instance` | identifica esta ocurrencia | DEBERÍA cruzarse con el `requestId` de los logs |
+| `code` (propio) | enum estable del contrato; el front decide por acá | DEBE estar siempre. Se agrega, no se renombra |
+| `errors[]` (propio) | un ítem por campo inválido: `pointer` (JSON Pointer al campo del body, `#/address/zip`), `code`, `detail` | DEBE estar en los errores de validación |
+
 - El status HTTP sale del `code` en un solo lugar del backend.
-- El front nunca parsea `message`.
+- El cliente DEBE ignorar los campos que no conoce: agregar uno no rompe a nadie.
+- El front NO DEBE parsear `title` ni `detail`: decide por `code` y ubica cada error con `pointer`.
+- `title` y `detail` PUEDEN traducirse (`Content-Language`); `type` y `code` nunca cambian.
+- Un error del servidor (500) DEBE salir con `code: INTERNAL` y un `detail` genérico.
 
 ## 6. Configuración
 

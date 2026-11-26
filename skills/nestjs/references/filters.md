@@ -48,7 +48,8 @@ export const ParsedFilterTree = createParamDecorator((_, ctx): FilterTreeNode | 
   const raw = qs.parse(req.url.split('?')[1] ?? '').filter;
   const result = filterTreeSchema.optional().safeParse(raw);
   if (!result.success) {
-    throw new AppError({ type: 'BAD_REQUEST', code: 'FILTER_INVALID', message: 'Invalid filter', details: { issues: result.error.issues } });
+    throw new AppError({ type: 'BAD_REQUEST', code: 'FILTER_INVALID', message: 'Invalid filter',
+      errors: result.error.issues.map((i) => ({ pointer: '#/' + i.path.join('/'), code: i.code, detail: i.message })) });
   }
   return result.data;
 });

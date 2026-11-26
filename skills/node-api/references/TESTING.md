@@ -29,7 +29,7 @@ export default defineConfig({
 // apps/api/src/orders/order.handler.int.test.ts
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
-import { CreateOrderResponse, ErrorResponseSchema } from '@acme/contracts';
+import { CreateOrderResponse, ProblemSchema } from '@acme/contracts';
 import { app } from '@/app';
 import { seedProduct } from '@/test/seed';
 
@@ -48,7 +48,7 @@ describe('POST /orders', () => {
     const res = await request(app).post('/orders').send({ items: [{ productId: crypto.randomUUID(), quantity: 1, unitPrice: 1 }] });
 
     expect(res.status).toBe(404);
-    expect(ErrorResponseSchema.parse(res.body).code).toBe('NOT_FOUND');
+    expect(ProblemSchema.parse(res.body).code).toBe('NOT_FOUND');
   });
 });
 ```

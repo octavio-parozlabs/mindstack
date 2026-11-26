@@ -43,7 +43,7 @@ stateDiagram-v2
 ## Formularios
 
 - Cada Field tiene un título visible; el texto de ejemplo adentro del control no es el título.
-- El error aparece junto al campo, dice cómo arreglarlo, y al enviar con errores el foco va al primero.
+- El error aparece junto al campo, dice cómo arreglarlo, y al enviar con errores el foco va al primero. Los errores de la API llegan por campo (`errors[].pointer`, Problem Details: `architecture` §5); cómo se ubican y de dónde sale el texto, en `react/references/frontend.md` › Forms.
 - Lo obligatorio se dice en palabras, no solo con un asterisco o un color.
 - El navegador puede autocompletar: email, contraseña, código de un solo uso, dirección.
 - El teclado del celular es el del dato: numérico para números, con @ para emails.

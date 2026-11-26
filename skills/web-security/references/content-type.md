@@ -66,7 +66,7 @@ app.use(express.text());                              // y después un JSON.pars
 - **Un parser que adivina es un parser que se equivoca.** "Si no hay `Content-Type`, probemos JSON" termina parseando un body de un cliente mal configurado como vacío, el schema valida `{}` y el handler hace algo con datos que no existen. Explícito antes que implícito: el cliente dice qué manda, y si no lo dice, no se parsea.
 - **Forms son requests simples: el browser los manda sin preguntar.** `urlencoded` y `multipart` son los tres `Content-Type` que un `<form>` puede producir desde cualquier sitio, con cookies, sin preflight. `origin.md` ya los rechaza por `Origin`, y ese es el control principal. El token CSRF es la segunda capa para exactamente los endpoints donde el riesgo existe: si un día alguien afloja el chequeo de `Origin` "para que ande un webhook", los uploads siguen protegidos.
 - **Congruencia entre header y body.** Un `multipart` parseado como `urlencoded`, o un JSON parseado como string, no es un error de formato: es un body que el handler va a interpretar distinto de como lo mandaron. Lo que se declara es lo que se parsea; si no coincide, `400` y a mirar el cliente.
-- **Los errores también en JSON.** Un `415` o un `400` que devuelve la página HTML por defecto del framework filtra versión y stack, y el front no lo puede parsear. El error handler responde `{ code, message }` siempre (`../../architecture/SKILL.md` §5).
+- **Los errores también en JSON.** Un `415` o un `400` que devuelve la página HTML por defecto del framework filtra versión y stack, y el front no lo puede parsear. El error handler responde Problem Details (`application/problem+json`) siempre (`../../architecture/SKILL.md` §5).
 
 ## El token CSRF, cuando hace falta
 
