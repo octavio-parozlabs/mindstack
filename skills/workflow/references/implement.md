@@ -62,7 +62,7 @@ mientras TODO.md tenga una línea sin [x]:
       BLOCKED: ...   → orchestrate.md › Bloquear
   commit wip(<slug>): tarea n   (git add -A: código, tests, TODO, CHANGELOG; sin push)
   la misma n falla fallos_por_tarea veces → orchestrate.md › Bloquear
-Done entero; rojo → Agent developer "ci <slug> local" con el log → commit wip(<slug>): done local
+Done entero, en primer plano (orchestrate.md › Un comando propio); rojo → Agent developer "ci <slug> local" con el log → commit wip(<slug>): done local
 ```
 
 **No se termina el turno entre tareas ni al final del loop.** Un resumen de "voy por la 3 de 8" no es una parada: la persona no lo pidió y frena todo. El turno termina solo en `4-done/` o en `blocked/` (`orchestrate.md › Un solo turno`).

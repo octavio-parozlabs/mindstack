@@ -143,7 +143,7 @@ mover 3-in-review; marca; caso "agente en segundo plano sin aviso deja parar" 0 
 echo '{"content":"<task-notification>\n<task-id>ag1</task-id>"}' >>"$T"
 caso "con el aviso llegado no deja parar"        2 stop <<<"$ST"
 echo '{"toolUseResult":{"stdout":"","backgroundTaskId":"bg1"}}' >>"$T"
-marca; caso "Bash en segundo plano sin aviso deja parar" 0 stop <<<"$ST"
+marca; caso "Bash en segundo plano no deja parar" 2 stop <<<"$ST"
 exige=$("$hooks/../scripts/config.sh" rebotes_exige_blocked); parar=$("$hooks/../scripts/config.sh" rebotes_deja_parar)
 marca; mover 3-in-review; for ((i = 1; i < exige; i++)); do stop <<<"$S" 2>/dev/null; done
 caso "rebotes_exige_blocked sin avance: blocked" 0 bash -c 'cd "$1/repo" && "$2/orchestrate-stop.sh" 2>&1 >/dev/null | grep -q "Pasá la tarea a blocked"' _ "$tmp" "$hooks" <<<"$S"

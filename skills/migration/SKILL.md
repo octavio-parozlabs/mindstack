@@ -117,7 +117,8 @@ Cada paso se despliega y se revierte solo: si el 4 falla, se revierte el código
 
 Reglas del esquema:
 
-- **Toda migración tiene un camino de vuelta probado.** Una migración sin `down` es un deploy sin rollback. Escribilo y corrélo antes de mergear.
+- **Si el proyecto tiene generador de migraciones (TypeORM, Prisma, Alembic, etc.), la migración se genera con él**; a mano solo si el generador no puede expresarla. Se verifica con el check de drift del generador (esquema y migraciones coinciden), no corriendo el `down`.
+- **Correr el `down` se exige solo para una migración escrita a mano o que mueve datos** (relleno, renombre). Ahí una migración sin vuelta probada es un deploy sin rollback.
 - **Rellenar en lotes, fuera del camino caliente.** Un `UPDATE` sobre millones de filas bloquea la tabla: partilo y regulalo.
 - **Índices grandes sin bloquear escrituras**, con el mecanismo concurrente que tenga tu base.
 - **Desacoplar del código con un flag** cuando el corte es riesgoso.
@@ -183,7 +184,7 @@ Respuesta: o se le asigna dueño y se mantiene, o se depreca con plan de migraci
 - Retirar código sin demostrar cero consumidores
 - Cambio de esquema y código que depende de él en el mismo deploy
 - Columna o campo renombrado o borrado en el lugar en vez de expandir-contraer
-- Migración mergeada sin camino de vuelta probado, o relleno que bloquea la tabla
+- Migración escrita a mano o que mueve datos mergeada sin camino de vuelta probado, o relleno que bloquea la tabla
 - Flag de corte sin fecha de retiro
 
 ## Verificación
@@ -201,6 +202,6 @@ Al terminar una migración de datos o de contrato:
 
 - [ ] Se desplegó en fases aditivas (expandir, migrar, contraer), nunca como un cambio en el lugar
 - [ ] Código viejo y nuevo fueron válidos contra el esquema en cada deploy
-- [ ] Cada migración tiene camino de vuelta probado; los rellenos corrieron en lotes regulados
+- [ ] Cada migración generada pasa el check de drift; la escrita a mano o que mueve datos tiene camino de vuelta probado; los rellenos corrieron en lotes regulados
 - [ ] Los pasos destructivos salieron en su propio deploy, cuando nada referenciaba lo viejo
 - [ ] Los flags de corte tienen fecha de retiro o ya se sacaron

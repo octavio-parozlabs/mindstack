@@ -20,7 +20,7 @@ Dos formas de correr varias tareas:
 | | Paralelo | Cola |
 |---|---|---|
 | Cuándo | sabés que no dependen entre sí y querés rapidez | dependen, o te da igual cuánto tarde: la dejás un fin de semana |
-| Worktrees | uno por tarea (`claude -w a`, `claude -w b`) | uno solo, con varias tareas escritas ahí (`/draft` una, plan, `/draft` otra, plan) |
+| Worktrees | uno por tarea (`claude -w a`, `claude -w b`) | uno solo, con varias tareas escritas ahí (varias en `0-draft/` a la vez, plan de cada una) |
 | PRs | uno por tarea | **uno para todas** |
 | Cómo corre | un `/orchestrate` por worktree, a la vez | un `/orchestrate`, que las corre en orden, cada una en una sesión nueva (§ Cola) |
 
@@ -78,7 +78,9 @@ Todo lo demás es seguir: terminar una tarea, terminar el loop, una fase complet
 
 **Lo garantiza un hook, no el prompt.** Al tipear `/mindstack:orchestrate`, el hook `UserPromptSubmit` (`hooks/orchestrate-start.sh`) deja un marcador de esta sesión, con el prompt, en `$(git rev-parse --git-dir)/mindstack-orchestrating/<session_id>`: el git dir del worktree, nunca se commitea. Mientras exista, el hook `Stop` (`hooks/orchestrate-stop.sh`) no deja terminar el turno si una tarea de la cola (`mindstack-cola`, que el orquestador escribe siempre) no llegó a `4-done`, o si todo está en `4-done` y el CI del PR no está verde. Si una de la cola está en `blocked/`, deja parar, pero antes exige que lo terminado esté subido como PR draft: le devuelve qué falta y el modelo sigue. En una de las dos salidas, borra el marcador. Una hija de cola termina antes (§ Cola), y el padre puede terminar el turno mientras una hija corre: lo despierta el fin del proceso. Las sesiones de `/draft` o las manuales no tienen marcador y no se ven afectadas. Si rebota `rebotes_exige_blocked` veces seguidas sin avance (mismo `HEAD`, mismo `git status`, mismo motivo, como un check que queda pendiente para siempre), le exige pasar la tarea a `blocked/`; a las `rebotes_deja_parar` lo deja parar, para no quemar tokens en un loop.
 
-**Esperar a un agente no es parar.** Los `Agent` corren en segundo plano: su resultado llega como aviso, y el aviso solo entra con el turno terminado. Para esperar, terminá el turno: el hook de parada ve en el transcript los agentes y Bash en segundo plano sin aviso y te deja parar sin contar rebote. Nada de `sleep`, `Monitor` ni loops con `grep` para esperar: gastan tokens y el aviso llega igual.
+**Esperar a un agente no es parar.** Los `Agent` corren en segundo plano: su resultado llega como aviso, y el aviso solo entra con el turno terminado. Para esperar, terminá el turno: el hook de parada ve en el transcript los agentes en segundo plano sin aviso y te deja parar sin contar rebote. Nada de `sleep`, `Monitor` ni loops con `grep` para esperar: gastan tokens y el aviso llega igual.
+
+**Un comando propio no va en segundo plano.** El Done, los tests y las migraciones corren en primer plano, un comando por llamada a Bash con `timeout: 600000`; uno que pase de 10 minutos se parte (e2e por proyecto o por shard). Un Bash en segundo plano muere con la sesión y no deja rastro en la tarea: si la persona la cierra al ver el turno terminado, al retomar nadie sabe que el Done estaba a medias. Lo único que el orquestador lanza en segundo plano es lo que deja su resultado en la carpeta de la tarea o en git: los `Agent` y las hijas de la Cola.
 
 ## Cola
 
@@ -104,7 +106,7 @@ sequenceDiagram
     G-->>O: verde → fin del turno
 ```
 
-1. **Qué tareas.** En la rama default (`main`), parar: el PR necesita otra rama. `hija <slug>`: sos una hija de cola (paso 4). Si hay una cola cortada (`mindstack-cola` con tareas sin terminar), esa cola. Si no, una tarea en curso o bloqueada, esa. Si la persona nombró slugs, esos, en ese orden. Si no nombró y hay una sola pendiente, esa, sin hijas: el flujo de siempre en esta sesión (la cola se escribe igual, con una línea). Si hay varias, `AskUserQuestion` (multiSelect) con las pendientes del worktree en el orden en que llegaron a `1-pending` (`git log --diff-filter=A -- todolist/1-pending`); el orden es el de la lista, y es la precedencia: una tarea ve el código de las anteriores. Es la única pregunta del padre.
+1. **Qué tareas.** En la rama default (`main`), parar: el PR necesita otra rama. `hija <slug>`: sos una hija de cola (paso 4). Si hay una cola cortada (`mindstack-cola` con tareas sin terminar), esa cola. Si no, una tarea en curso o bloqueada, esa. Si la persona nombró slugs, esos, en ese orden. Si no nombró y hay una sola pendiente, esa, sin hijas: el flujo de siempre en esta sesión (la cola se escribe igual, con una línea). Si hay varias, `AskUserQuestion` (multiSelect) con las pendientes del worktree en el orden en que llegaron a `1-pending` (`git log --diff-filter=A -- todolist/1-pending`); el orden es el de la lista, y es la precedencia: una tarea ve el código de las anteriores. Es la única pregunta del padre. Las de `0-draft/` no entran en la cola: siguen en borrador, el resumen final las nombra y, si la rama se pushea, viajan en el PR como borrador; para que no, se mueven a otra rama antes.
 2. **La cola, escrita, siempre**: también con una sola tarea (la pendiente, la que está en curso o la que se retoma). Un slug por línea en `$(git rev-parse --git-dir)/mindstack-cola`. El hook de parada la usa para saber qué tareas son de este turno: una bloqueada de otro turno no cuenta.
    Se escribe apenas se sabe qué corre en el turno. Las paradas de antes (en `main`, sin tarea, falta el plan) no la escriben, y el hook de parada las deja pasar. Si ya existe con tareas sin terminar (una cola cortada por un crash), se retoma esa cola, como cola.
 3. **Una hija por tarea**, en el directorio del worktree. Flags: `--permission-mode <el modo de esta sesión>` (`auto` si la sesión corre en modo auto; si no, `acceptEdits`, y la lista de permisos de `/install` cubre `git` y `gh`) y, si `${CLAUDE_PLUGIN_ROOT}` no está bajo `~/.claude/plugins/` (el plugin se cargó con `--plugin-dir`), `--plugin-dir ${CLAUDE_PLUGIN_ROOT}`: sin él la hija arranca sin mindstack.
@@ -112,6 +114,7 @@ sequenceDiagram
      `tmux split-window -d -h -t "$TMUX_PANE" -c <worktree> -e MINDSTACK_CANAL=<canal> "claude <flags> '/mindstack:orchestrate hija <slug>'; tmux wait-for -S <canal>"`, y `tmux wait-for <canal>` con `run_in_background`. La hija interactiva no se cierra sola: al parar en una de sus salidas, `orchestrate-stop.sh` avisa por el canal y cierra el panel. Si sale antes (crash, `/exit`), avisa el final del comando.
    - Sin `$TMUX`: `claude -p <flags> "/mindstack:orchestrate hija <slug>"` con `run_in_background`.
 
+   El hook de parada deja parar al padre cuando ve el marcador de la hija; si rebota porque la hija todavía no arrancó, volvé a terminar el turno.
    Al terminar el proceso en segundo plano (`wait-for` o `claude -p`), el padre se despierta: borra los marcadores de hija que hayan quedado (`grep -l 'orchestrate hija' $(git rev-parse --git-dir)/mindstack-orchestrating/*`) y mira la carpeta de la tarea.
    - `4-done/<slug>`: siguiente de la cola.
    - `blocked/<slug>`: la cola frena (las siguientes se apoyan en su código). Las ya terminadas se suben: push y `gh pr create --draft` con sus `PR.md` y una línea "bloqueada: <slug>, ver BLOCKED.md". Fin del turno.
@@ -134,6 +137,8 @@ Esta tabla es la única lista de motivos; las fases solo dicen "→ Bloquear".
 | review, fix, pr | un agente que no es developer se queda sin turnos dos veces seguidas |
 | pr | CI rojo ajeno al cambio; última ronda de CI (`rondas_ci`); conflicto con intenciones incompatibles |
 | Cola | una hija muere dos veces a mitad (`desde:` donde quedó) |
+
+No es motivo que el entorno o los permisos no dejen correr un comando: `blocked/` es para lo que cambia la feature o necesita una decisión de producto de la persona.
 
 1. `BLOCKED.md` en la carpeta, desde `../templates/BLOCKED.md`: `desde:`, ronda, PR si hay; cada motivo citando un `CA-n`, `CB-n`, un ID de hallazgo o una tarea del TODO, con opciones cerradas y una recomendada. Corto: es lo único que la persona lee.
 2. `git mv todolist/<estado>/<slug> todolist/blocked/<slug>`, commit `plan(<slug>): blocked`. En una hija de cola, hasta acá: el push y el PR draft son del padre.

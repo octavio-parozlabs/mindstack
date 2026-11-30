@@ -53,13 +53,14 @@ rebote() {
   exit 2
 }
 
-# Agentes o Bash en segundo plano sin terminar: deja parar sin contar rebote; su aviso despierta la sesión.
-# Se lee del transcript: lanzado = toolUseResult async_launched (Agent) o backgroundTaskId (Bash);
-# terminado = <task-id> en un task-notification.
+# Agentes en segundo plano sin terminar: deja parar sin contar rebote; su aviso despierta la sesión.
+# Se lee del transcript: lanzado = toolUseResult async_launched; terminado = <task-id> en un task-notification.
+# Un Bash en segundo plano no cuenta: muere con la sesión sin dejar rastro (orchestrate.md › Un comando propio).
+# El padre de una cola espera a sus hijas por su marcador, más abajo.
 # ponytail: depende del formato del transcript de Claude Code; si cambia, vuelve a rebotar (el tope de rebotes corta).
 transcript=$(grep -o '"transcript_path"[[:space:]]*:[[:space:]]*"[^"]*"' <<<"$input" | head -1 | sed 's/.*:[[:space:]]*"//; s/"$//')
 if [ -f "$transcript" ]; then
-  lanzados=$(grep -oE '"status":"async_launched","agentId":"[A-Za-z0-9]+"|"backgroundTaskId":"[A-Za-z0-9]+"' "$transcript" | grep -oE '[A-Za-z0-9]+"$' | tr -d '"' | sort -u)
+  lanzados=$(grep -oE '"status":"async_launched","agentId":"[A-Za-z0-9]+"' "$transcript" | grep -oE '[A-Za-z0-9]+"$' | tr -d '"' | sort -u)
   for a in $lanzados; do grep -q "<task-id>$a</task-id>" "$transcript" || exit 0; done
 fi
 

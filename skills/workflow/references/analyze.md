@@ -34,7 +34,7 @@ Lo lee `/mindstack:draft`. Trabaja sobre el directorio y su rama, sin mirar cóm
 |---|---|---|
 | ninguna tarea | tarea nueva (§ Slug). Este archivo hasta que el SPEC está escrito; cada comentario lo corrige (commit por vuelta); el plan, cuando la persona lo pide (`/mindstack:plan` o en palabras), con `plan.md` | — |
 | texto que empieza con `backlog:` | tarea nueva desde el backlog (§ Si sale del backlog) | — |
-| una en `0-draft/` | comentario sobre ella; si la persona dice que es otra tarea, primero esa termina en `1-pending/` | seguir el diálogo |
+| una o más en `0-draft/` | comentario sobre la que nombra (slug o tema); con varias y sin forma de inferirla, `AskUserQuestion` con los slugs y "tarea nueva". Si es otra tarea (la persona lo dice, o el diálogo descubre trabajo separable), tarea nueva en `0-draft/` con su slug (§ Slug), sin esperar a que las otras lleguen a `1-pending/` | seguir el diálogo; con varias, preguntá cuál |
 | todas en `1-pending/` o después, sin PR | otra tarea de la cola, con su propio slug (§ Slug; `orchestrate.md › Cola`) | retomar (§ Reabrir) |
 | la rama tiene PR (`gh pr view`) | iteración (`iterate.md`) | — |
 
