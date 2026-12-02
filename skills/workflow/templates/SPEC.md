@@ -3,6 +3,8 @@ title: "<título corto, en imperativo: Permitir reintentos en pagos fallidos>"
 slug: <slug>
 fecha: AAAA-MM-DD
 camino: quick | full
+prioridad:   # alta | media | baja; vacía = sin decidir. La pone la persona (escala: templates/IDEAS.md)
+tags: []     # módulos o temas, en minúscula: [accesibilidad, checkout]. Reusá los que ya existen
 padre:
 ---
 

@@ -46,6 +46,10 @@ Una tarea en `1-pending/` vuelve a borrador: si son varias, preguntá cuál. `gi
 
 Lo decide el analista al leer el pedido y el código, sin preguntar, y lo escribe en el frontmatter del SPEC (`camino: quick` o `camino: full`). La persona lo cambia en esa línea mientras la tarea está en borrador.
 
+`prioridad:` no la decide el analista: la deja vacía o, si la tarea sale del backlog, copia la de la idea. La persona la cambia en esa línea mientras la tarea está en borrador; el tablero de `session-start.sh` ordena cada estado por ella.
+
+`tags:` los propone el analista: el módulo o tema que toca (`accesibilidad`, `checkout`), uno a tres, en minúscula. Antes de inventar uno, mirá los que ya existen (`grep -h '^tags:' todolist/*/*/SPEC.md`) y reusá: `a11y` y `accesibilidad` juntos rompen el filtro. Una iteración hereda los del padre. La persona los cambia en esa línea mientras la tarea está en borrador.
+
 | Va por `quick` si todo esto es cierto | Si no, `full` |
 |---|---|
 | el diff estimado está por debajo de `quick_max_lineas` (`config.sh`) | más grande |
@@ -140,7 +144,7 @@ La tarea ya tiene PR y lo que se pide es un cambio sobre lo hecho: no se toca su
 
 ## Si sale del backlog
 
-`/mindstack:draft backlog: <texto>` toma el ítem de `todolist/backlog/IDEAS.md` que contiene ese texto (de la persona, con sus subítems) o la entrada de `PROPUESTAS.md` con ese título (de los agentes); si coincide más de una, preguntá cuál como pedido original. Se entrevista igual: una idea del backlog es un pedido vago más, y una propuesta de agente es una hipótesis, no un requisito; su "dónde se vio" es lo primero que se lee. En "Pedido original" va la entrada textual con su origen (`backlog/PROPUESTAS.md`, propuesta el AAAA-MM-DD en la tarea `<slug>`): así la tarea nueva apunta a la que la vio. Leé esa tarea (`todolist/4-done/<slug>/CHANGELOG.md`) antes de la primera pregunta. El commit `spec(<slug>): ronda 1` saca la entrada de su archivo; queda en el historial y en el SPEC.
+`/mindstack:draft backlog: <texto>` toma el ítem de `todolist/backlog/IDEAS.md` que contiene ese texto (de la persona, con sus subítems) o la entrada de `PROPUESTAS.md` con ese título (de los agentes); si coincide más de una, preguntá cuál como pedido original. Se entrevista igual: una idea del backlog es un pedido vago más, y una propuesta de agente es una hipótesis, no un requisito; su "dónde se vio" es lo primero que se lee. Si la idea trae prioridad, va a `prioridad:` del SPEC. En "Pedido original" va la entrada textual con su origen (`backlog/PROPUESTAS.md`, propuesta el AAAA-MM-DD en la tarea `<slug>`): así la tarea nueva apunta a la que la vio. Leé esa tarea (`todolist/4-done/<slug>/CHANGELOG.md`) antes de la primera pregunta. El commit `spec(<slug>): ronda 1` saca la entrada de su archivo; queda en el historial y en el SPEC.
 
 ## Slug
 

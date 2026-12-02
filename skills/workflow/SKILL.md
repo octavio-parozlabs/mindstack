@@ -55,6 +55,8 @@ Una iteración (`/mindstack:draft "<qué falta>" (en el worktree)`) pasa por las
 
 **La rama es el PR.** Del borrador al PR todo pasa en una rama que abriste vos (`claude -w <slug>`, un workspace de orca o a mano), cualquiera menos `main`. Una rama, un PR. El nombre de la primera tarea sale de la rama (último tramo, sin `worktree-`), y ningún comando lo pide: trabajan sobre las tareas de `todolist/` del directorio en que están. Si escribís varias en la misma rama (`/draft`, plan, `/draft` otra, plan), son una cola: `/orchestrate` las corre en orden, cada una en una sesión nueva, y viajan juntas en el mismo PR (`references/orchestrate.md › Cola`). Para rapidez, sin dependencias: una rama (y un worktree) por tarea, en paralelo.
 
+Si la persona pide las tareas de un módulo o tema, filtrá por `tags:` del SPEC: `grep -l '^tags:.*\baccesibilidad\b' todolist/*/*/SPEC.md`. Ve las de esta rama y las ya mergeadas; las de otra rama, en su worktree. Las relaciones que no son tema ya tienen su campo: `padre:` (iteración) y la misma rama (cola).
+
 En la rama default (`main`) no se corre ningún comando del flujo: el PR necesita otra rama. Al abrir `claude`, el aviso de sesión lista las tareas bloqueadas en cualquier worktree y las mergeadas cuyo worktree y entorno siguen vivos, con el comando para limpiarlos.
 
 ## Qué se congela y qué se escribe
@@ -84,7 +86,7 @@ flowchart LR
     I & PR -->|"/mindstack:draft backlog: título"| D[0-draft/slug]
 ```
 
-Si la persona pregunta qué del backlog conviene hacer: leé las dos listas y, de cada candidata, la tarea de origen. Ordená primero por peso: cuántas tareas distintas la vieron (la de origen más sus `Visto también`); una necesidad que aparece en cuatro tareas ya costó cuatro veces. Después, qué tan cerca está de lo que se viene haciendo (las últimas tareas de `4-done/`), tamaño y antigüedad; las ideas de la persona pesan más que una propuesta vista una sola vez, y su columna Prioridad manda: una idea 🔥 alta va primero salvo que una propuesta tenga mucho peso. Respondé con tres, una línea cada una con el porqué, y el comando para empezar la primera. No se escribe nada.
+Si la persona pregunta qué del backlog conviene hacer: leé las dos listas y, de cada candidata, la tarea de origen. Ordená primero por peso: cuántas tareas distintas la vieron (la de origen más sus `Visto también`); una necesidad que aparece en cuatro tareas ya costó cuatro veces. Después, qué tan cerca está de lo que se viene haciendo (las últimas tareas de `4-done/`), tamaño y antigüedad; las ideas de la persona pesan más que una propuesta vista una sola vez, y su prioridad manda: una idea 🔥 alta va primero salvo que una propuesta tenga mucho peso. Respondé con tres, una línea cada una con el porqué, y el comando para empezar la primera. No se escribe nada.
 
 
 ## El flujo entero

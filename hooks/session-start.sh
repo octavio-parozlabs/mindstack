@@ -9,7 +9,12 @@ if [ -d todolist ]; then
   for d in todolist/[0-4]-*/ todolist/blocked/; do
     [ -d "$d" ] || continue
     estado=$(basename "$d")
-    slugs=$(find "$d" -mindepth 1 -maxdepth 1 -type d -printf '%f ' 2>/dev/null)
+    # Orden por prioridad: SPEC.md › prioridad: (alta 🔥 primero; vacía = sin decidir, al final).
+    slugs=$(for t in "$d"*/; do
+      [ -d "$t" ] || continue
+      p=$(sed -n 's/^prioridad: *\(🔥 *\)\?\(alta\|media\|baja\)\b.*/\2/p' "$t/SPEC.md" 2>/dev/null | head -1)
+      case $p in alta) echo "1 $(basename "$t")🔥";; media) echo "2 $(basename "$t")";; baja) echo "3 $(basename "$t")";; *) echo "4 $(basename "$t")";; esac
+    done | sort -k1,1n -s | cut -d' ' -f2- | tr '\n' ' ')
     echo "- $estado: ${slugs:-—}"
   done
   # El backlog no es un estado: solo cuántas hay. Se lee cuando la persona quiere.
